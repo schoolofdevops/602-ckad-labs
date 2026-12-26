@@ -1,0 +1,12 @@
+resources:
+- deployment.yaml
+- sa.yaml
+configMapGenerator:
+- name: vote-config
+  literals:
+  - OPTION_A=Cats
+  - OPTION_B=Dogs
+secretGenerator:
+- name: vote-secret
+  literals:
+  - SESSION_KEY=not-a-real-key

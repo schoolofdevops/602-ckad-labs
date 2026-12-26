@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: priv
+spec:
+  containers:
+  - name: shell
+    image: busybox:1.37.0
+    command: ["sleep", "3600"]
+    securityContext:
+      privileged: true

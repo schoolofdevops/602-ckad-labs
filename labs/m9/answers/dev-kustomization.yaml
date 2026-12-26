@@ -1,0 +1,16 @@
+resources:
+- ../../base
+namespace: m9-dev
+namePrefix: dev-
+labels:
+- pairs:
+    env: dev
+  includeSelectors: true
+images:
+- name: schoolofdevops/vote
+  newTag: v2
+replicas:
+- name: vote
+  count: 3
+patches:
+- path: env-patch.yaml

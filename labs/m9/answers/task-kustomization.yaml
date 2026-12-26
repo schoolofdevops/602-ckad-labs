@@ -1,0 +1,13 @@
+resources:
+- ../base
+namespace: m9-task
+namePrefix: team-
+labels:
+- pairs:
+    tier: web
+  includeSelectors: true
+replicas:
+- name: webapp
+  count: 2
+patches:
+- path: log-patch.yaml

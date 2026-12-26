@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-toleration
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ckad-m11-worker
+  containers:
+  - name: web
+    image: nginx:1.29-alpine
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tolerates
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: ckad-m11-worker
+  tolerations:
+  - key: dedicated
+    operator: Equal
+    value: batch
+    effect: NoSchedule
+  containers:
+  - name: web
+    image: nginx:1.29-alpine

@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oom
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oom
+  template:
+    metadata:
+      labels:
+        app: oom
+    spec:
+      containers:
+      - name: hog
+        image: python:3.12-alpine
+        # Builds a string of 64 MiB in memory, then sleeps. The limit below is smaller than that.
+        command: ["python", "-c", "x = 'a' * (64 * 1024 * 1024); import time; time.sleep(3600)"]
+        resources:
+          limits:
+            memory: 32Mi

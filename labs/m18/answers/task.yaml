@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ledger-access
+  namespace: np-task
+spec:
+  podSelector:
+    matchLabels:
+      app: ledger
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: billing
+    ports:
+    - protocol: TCP
+      port: 6379

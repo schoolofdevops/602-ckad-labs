@@ -1,0 +1,21 @@
+resources:
+- ../../base
+namespace: vote
+nameSuffix: -canary
+replicas:
+- name: vote
+  count: 1
+images:
+- name: ckad-vote
+  newTag: "2.0"
+patches:
+- target:
+    kind: Deployment
+    name: vote
+  patch: |-
+    - op: add
+      path: /spec/selector/matchLabels/track
+      value: canary
+    - op: add
+      path: /spec/template/metadata/labels/track
+      value: canary

@@ -1,0 +1,11 @@
+resources:
+- ../../base
+namespace: m9-prod
+namePrefix: prod-
+labels:
+- pairs:
+    env: prod
+  includeSelectors: true
+replicas:
+- name: vote
+  count: 2

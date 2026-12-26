@@ -1,0 +1,8 @@
+apiVersion: stable.example.com/v1
+kind: Backup
+metadata:
+  name: nightly
+  namespace: m15-task
+spec:
+  schedule: "15 4 * * *"
+  keep: 7

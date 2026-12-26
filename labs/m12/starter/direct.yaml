@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: direct
+spec:
+  serviceAccountName: app-sa
+  containers:
+  - name: web
+    image: nginx:1.29-alpine

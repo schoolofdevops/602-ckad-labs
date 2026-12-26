@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-call
+data:
+  call.sh: |
+    #!/bin/sh
+    # Ask the API server for the Pods of this namespace, using the mounted token. The token is never printed.
+    SA=/var/run/secrets/kubernetes.io/serviceaccount
+    if [ ! -r "$SA/token" ]; then echo "no token is mounted at $SA"; exit 0; fi
+    code=$(curl -s -o /tmp/out -w '%{http_code}' --cacert "$SA/ca.crt" \
+      -H "Authorization: Bearer $(cat "$SA/token")" \
+      "https://kubernetes.default.svc/api/v1/namespaces/$(cat "$SA/namespace")/pods")
+    echo "HTTP $code"
+    sed -n 's/.*"message": "\(.*\)",$/\1/p' /tmp/out
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: caller
+  template:
+    metadata:
+      labels:
+        app: caller
+    spec:
+      containers:
+      - name: curl
+        image: curlimages/curl:8.11.1
+        command: ["sleep", "3600"]
+        volumeMounts:
+        - name: script
+          mountPath: /scripts
+      volumes:
+      - name: script
+        configMap:
+          name: api-call

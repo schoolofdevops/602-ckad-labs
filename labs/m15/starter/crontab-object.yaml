@@ -1,0 +1,8 @@
+apiVersion: stable.example.com/v1
+kind: CronTab
+metadata:
+  name: nightly
+spec:
+  cronSpec: "0 2 * * *"
+  image: busybox:1.37.0
+  replicas: 1

@@ -1,0 +1,6 @@
+apiVersion: stable.example.com/v1alpha1
+kind: Gadget
+metadata:
+  name: probe
+spec:
+  size: small

@@ -1,0 +1,29 @@
+# Values of the redis chart. Anything here can be overridden with --set or -f.
+image:
+  repository: redis
+  tag: 7-alpine
+
+service:
+  port: 6379
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 64Mi
+
+# The user ID 999 is the redis user of the official image.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 999
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+    - ALL

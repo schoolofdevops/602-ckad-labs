@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: override
+spec:
+  securityContext:
+    runAsUser: 1000
+  containers:
+  - name: inherits
+    image: busybox:1.37.0
+    command: ["sleep", "3600"]
+  - name: overrides
+    image: busybox:1.37.0
+    command: ["sleep", "3600"]
+    securityContext:
+      runAsUser: 2000

@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: duo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: duo
+  template:
+    metadata:
+      labels:
+        app: duo
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.29
+        ports:
+        - name: http
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: duo
+spec:
+  selector:
+    app: duo
+  ports:
+  - name: web
+    port: 80
+    targetPort: http
+  - name: alt
+    port: 8081
+    targetPort: 80

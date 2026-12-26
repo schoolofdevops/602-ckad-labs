@@ -1,0 +1,2 @@
+# The folder that the timed task writes its answer file into. It is rebuilt on every run.
+work/
