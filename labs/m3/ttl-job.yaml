@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ttl-demo
+spec:
+  ttlSecondsAfterFinished: 20
+  template:
+    spec:
+      containers:
+      - name: ttl-demo
+        image: busybox:1.37
+        command: ["echo", "done"]
+      restartPolicy: Never

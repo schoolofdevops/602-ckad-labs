@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: backup
+  namespace: m3-task
+spec:
+  completions: 4
+  parallelism: 2
+  backoffLimit: 2
+  activeDeadlineSeconds: 120
+  template:
+    metadata: {}
+    spec:
+      containers:
+      - command:
+        - sh
+        - -c
+        - echo backup done
+        image: busybox:1.37
+        name: backup
+        resources: {}
+      restartPolicy: Never
+status: {}

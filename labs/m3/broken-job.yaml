@@ -1,0 +1,13 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: broken
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      containers:
+      - name: broken
+        image: busybox:1.37
+        command: ["sh", "-c", "echo 'cannot reach the database at db:5432'; exit 1"]
+      restartPolicy: Never

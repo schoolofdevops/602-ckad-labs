@@ -1,0 +1,6 @@
+apiVersion: v2
+name: vote
+description: The vote web application, packaged for the Helm lab
+type: application
+version: 0.1.0
+appVersion: "v1"

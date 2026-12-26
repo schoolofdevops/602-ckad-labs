@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report
+spec:
+  jobTemplate:
+    metadata:
+      name: report
+    spec:
+      template:
+        metadata: {}
+        spec:
+          containers:
+          - command:
+            - sh
+            - -c
+            - date; echo report done
+            image: busybox:1.37
+            name: report
+            resources: {}
+          restartPolicy: OnFailure
+  schedule: '*/5 * * * *'
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  concurrencyPolicy: Forbid
+status: {}

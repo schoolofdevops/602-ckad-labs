@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    run: args-demo
+  name: args-demo
+spec:
+  containers:
+  - name: args-demo
+    image: busybox:1.37.0
+    command: ["echo"]
+    args: ["$(GREETING) from $(POD_NAME) in $(POD_NS)"]
+    env:
+    - name: GREETING
+      value: hello
+    - name: POD_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: metadata.name
+    - name: POD_NS
+      valueFrom:
+        fieldRef:
+          fieldPath: metadata.namespace
+  restartPolicy: Never

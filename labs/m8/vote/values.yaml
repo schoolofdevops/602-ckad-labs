@@ -1,0 +1,11 @@
+# Values of the vote chart. Anything here can be overridden with --set or -f.
+replicaCount: 1
+
+image:
+  repository: schoolofdevops/vote
+  tag: v1
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80

@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: shop
+  name: shop-canary
+  namespace: m7-task
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop
+      track: canary
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: shop
+        track: canary
+    spec:
+      containers:
+        - image: schoolofdevops/vote:v2
+          name: vote
+          resources: {}
+status: {}

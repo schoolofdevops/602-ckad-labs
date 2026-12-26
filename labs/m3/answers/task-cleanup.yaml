@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cleanup
+  namespace: m3-task
+spec:
+  jobTemplate:
+    metadata:
+      name: cleanup
+    spec:
+      template:
+        metadata: {}
+        spec:
+          containers:
+          - command:
+            - date
+            image: busybox:1.37
+            name: cleanup
+            resources: {}
+          restartPolicy: OnFailure
+  schedule: 30 2 * * *
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  concurrencyPolicy: Replace
+status: {}
