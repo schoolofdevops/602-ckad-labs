@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-second
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 2
+      restartPolicy: Never
+      containers:
+      - name: main
+        image: busybox:1.37.0
+        command: ["sh", "-c", "echo job finished >> /data/app.log"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      - name: log-tail
+        image: busybox:1.37.0
+        command: ["sh", "-c", "tail -F /data/app.log"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        emptyDir: {}

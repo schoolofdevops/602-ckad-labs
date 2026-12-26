@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-native
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 2
+      restartPolicy: Never
+      initContainers:
+      - name: log-tail
+        image: busybox:1.37.0
+        restartPolicy: Always
+        command: ["sh", "-c", "tail -F /data/app.log"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      containers:
+      - name: main
+        image: busybox:1.37.0
+        command: ["sh", "-c", "echo job finished >> /data/app.log"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        emptyDir: {}

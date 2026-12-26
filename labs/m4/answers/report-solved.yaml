@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: report
+  namespace: m4-task
+  labels:
+    app: report
+    tier: web
+spec:
+  terminationGracePeriodSeconds: 2
+  initContainers:
+  - name: seed
+    image: busybox:1.37.0
+    command: ["sh", "-c", "echo 'report ready' > /data/index.html"]
+    volumeMounts:
+    - name: data
+      mountPath: /data
+  - name: log-tail
+    image: busybox:1.37.0
+    restartPolicy: Always
+    command: ["sh", "-c", "tail -F /data/app.log"]
+    volumeMounts:
+    - name: data
+      mountPath: /data
+  containers:
+  - name: app
+    image: busybox:1.37.0
+    env:
+    - name: LOG_LEVEL
+      value: info
+    command:
+    - sh
+    - -c
+    - |
+      while true; do echo "$(date +%T) heartbeat" >> /data/app.log; sleep 3; done &
+      exec httpd -f -p 8080 -h /data
+    ports:
+    - containerPort: 8080
+    volumeMounts:
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: data
+    emptyDir: {}

@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: logger
+  labels:
+    app: logger
+spec:
+  terminationGracePeriodSeconds: 2
+  containers:
+  - name: app
+    image: busybox:1.37.0
+    command:
+    - sh
+    - -c
+    - |
+      while true; do
+        echo "$(date +%T) request handled" >> /var/log/app/app.log
+        sleep 3
+      done
+    volumeMounts:
+    - name: logs
+      mountPath: /var/log/app
+  - name: log-tail
+    image: busybox:1.37.0
+    command: ["sh", "-c", "tail -F /var/log/app/app.log"]
+    volumeMounts:
+    - name: logs
+      mountPath: /var/log/app
+  volumes:
+  - name: logs
+    emptyDir: {}

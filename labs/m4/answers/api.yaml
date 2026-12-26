@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      terminationGracePeriodSeconds: 2
+      initContainers:
+      - name: prepare
+        image: busybox:1.37.0
+        command: ["sh", "-c", "echo 'served by api' > /work-dir/index.html"]
+        volumeMounts:
+        - name: site
+          mountPath: /work-dir
+      - name: watcher
+        image: busybox:1.37.0
+        restartPolicy: Always
+        command: ["sh", "-c", "tail -F /work-dir/index.html"]
+        volumeMounts:
+        - name: site
+          mountPath: /work-dir
+      containers:
+      - name: api
+        image: nginx:1.27-alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: site
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: site
+        emptyDir: {}
