@@ -7,6 +7,7 @@
 # contour, makes the namespace vote the default of your context, and starts a pod named client in it. The worker maps
 # host ports 8082 and 8445 to its ports 80 and 443 (bound to 127.0.0.1). It writes an empty working folder
 # labs/project/work (rebuilt on every run). It deploys none of the application: you build it.
+# Both manifests are downloaded to a temporary file and checked against a sha256 recorded here before they are applied.
 # Calico: https://docs.tigera.io/calico/3.33/getting-started/kubernetes/kind
 # Contour: https://projectcontour.io/docs/1.33/ (its guide for kind clusters maps the ports on a worker node).
 #
@@ -18,8 +19,11 @@ CLUSTER=ckad-project
 NODE_IMAGE='kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5'
 CALICO_VERSION=v3.33.1
 CALICO_URL="https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/calico.yaml"
+# sha256 of the manifest published under the tag above (computed from a download on 2026-12-26). A moved tag fails the run.
+CALICO_SHA256=3368e62807b949438842e31f46c9b6df741731b4c755d0a622dd062b2cb20495
 CONTOUR_VERSION=v1.33.8
 CONTOUR_URL="https://raw.githubusercontent.com/projectcontour/contour/$CONTOUR_VERSION/examples/render/contour.yaml"
+CONTOUR_SHA256=5738381ac751bf5983c6125f6ee0489b2e2ab2b8bf732c7de409476f3b103696
 HTTP_PORT=8082
 HTTPS_PORT=8445
 # A kind network of its own, so this course does not touch a network you made yourself.
@@ -34,6 +38,15 @@ for tool in docker kind kubectl helm curl; do
   command -v "$tool" >/dev/null || { echo "setup: $tool is not installed (see the Environment page)" >&2; exit 1; }
 done
 docker info >/dev/null 2>&1 || { echo "setup: Docker is not running" >&2; exit 1; }
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+sha256_of() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+# fetch_verified <url> <sha256> <file>: download, compare the checksum, stop on a mismatch.
+fetch_verified() {
+  curl -fsSL "$1" -o "$3" || { echo "setup: could not download $1" >&2; exit 1; }
+  [ "$(sha256_of "$3")" = "$2" ] || { echo "setup: checksum of $1 does not match the one recorded in this script; not applying it" >&2; exit 1; }
+}
 
 echo "setup: removing what an earlier run of this lab left behind"
 kind delete cluster --name "$CLUSTER" >/dev/null 2>&1 || true
@@ -73,7 +86,8 @@ CTX="kind-$CLUSTER"
 kubectl config use-context "$CTX" >/dev/null
 
 echo "setup: installing Calico $CALICO_VERSION from $CALICO_URL"
-kubectl apply -f "$CALICO_URL" >/dev/null
+fetch_verified "$CALICO_URL" "$CALICO_SHA256" "$TMP/calico.yaml"
+kubectl apply -f "$TMP/calico.yaml" >/dev/null
 kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s >/dev/null
 kubectl -n kube-system rollout status deployment/calico-kube-controllers --timeout=300s >/dev/null
 kubectl -n kube-system rollout status deployment/coredns --timeout=300s >/dev/null
@@ -91,7 +105,8 @@ for n in "$CLUSTER-control-plane" "$CLUSTER-worker"; do pull_images "$n" & pids+
 for p in "${pids[@]}"; do wait "$p" || true; done
 
 echo "setup: installing Contour $CONTOUR_VERSION from $CONTOUR_URL"
-kubectl apply -f "$CONTOUR_URL" >/dev/null
+fetch_verified "$CONTOUR_URL" "$CONTOUR_SHA256" "$TMP/contour.yaml"
+kubectl apply -f "$TMP/contour.yaml" >/dev/null
 kubectl -n projectcontour wait --for=condition=complete "job/contour-certgen-${CONTOUR_VERSION//./-}" --timeout=180s >/dev/null
 kubectl -n projectcontour rollout status deployment/contour --timeout=180s >/dev/null
 kubectl -n projectcontour rollout status daemonset/envoy --timeout=180s >/dev/null
